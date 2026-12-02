@@ -1,36 +1,50 @@
+import { Heart } from "./Doodles";
+
+const links = [
+  { name: "Home", href: "#hero" },
+  { name: "About", href: "#about" },
+  { name: "Work", href: "#projects" },
+  { name: "Journey", href: "#experience" },
+  { name: "Skills", href: "#skills" },
+  { name: "Contact", href: "#contact" },
+];
+
 export default function NavBar() {
-  const links = [
-    { name: "Hero", link: "#hero" },
-    {name: "About", link: "#about"},
-    { name: "Skills", link: "#skills" },
-    { name: "Projects", link: "#projects" },
-    { name: "Experience", link: "#experience" },
-    { name: "Contact", link: "#contact" },
-  ];
-
   return (
-    <nav className="fixed top-0 left-0 w-full z-50 bg-[#020617]/80 backdrop-blur-md border-b border-white/10">
-      <div className="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+    <nav
+      aria-label="Main"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-ink/15 bg-paper/90 backdrop-blur-md"
+    >
+      <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-8">
+        <a
+          href="#hero"
+          className="hidden shrink-0 items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.2em] md:flex"
+        >
+          Anwesha.B
+          <Heart className="h-3 w-3 text-ember" />
+        </a>
 
-        {/* Logo */}
-        <h1 className="text-purple-400 font-semibold text-lg">
-          Anwesha
-        </h1>
-
-        {/* Links */}
-        <ul className="flex gap-8 text-sm text-gray-300">
-          {links.map((item) => (
-            <li key={item.name}>
+        <ul className="flex flex-1 items-center justify-between overflow-x-auto font-mono text-[11px] uppercase tracking-[0.1em] text-ink-soft sm:justify-center sm:tracking-[0.18em] [scrollbar-width:none]">
+          {links.map((link, i) => (
+            <li key={link.name} className={`items-center ${i === 0 ? "hidden sm:flex" : "flex"}`}>
+              {i > 0 && <span className="hidden px-3 text-ink/25 sm:inline lg:px-5">|</span>}
               <a
-                href={item.link}
-                className="hover:text-purple-400 transition duration-300"
+                href={link.href}
+                className="whitespace-nowrap px-1.5 py-1 transition-colors hover:text-ember"
               >
-                {item.name}
+                {link.name}
               </a>
             </li>
           ))}
         </ul>
 
+        <a
+          href="/resume.pdf"
+          download="Anwesha_Bandyopadhyay_Resume.pdf"
+          className="hidden shrink-0 font-mono text-[11px] uppercase tracking-[0.18em] text-ink-soft transition-colors hover:text-ember md:block"
+        >
+          Resume ↓
+        </a>
       </div>
     </nav>
   );
