@@ -1,5 +1,6 @@
-import Reveal from "@/Components/Reveal";
-import { Heart, Squiggle } from "@/Components/Doodles";
+import Chapter from "@/Components/Chapter";
+import ScrambleText from "@/Components/ScrambleText";
+import Blossom from "@/Components/Blossom";
 
 const journey = [
   {
@@ -39,55 +40,95 @@ const journey = [
 
 export default function Experience() {
   return (
-    <section
+    <Chapter
       id="experience"
       className="relative flex min-h-svh flex-col justify-center px-5 pb-20 pt-12 sm:px-10"
     >
-      <div className="mx-auto w-full max-w-7xl">
-        <Reveal className="text-center">
-          <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-ink-soft">
-            Chapter 03 · The journey
+      <div className="mx-auto grid w-full max-w-7xl gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+        {/* Left: the chapter heading, held in place while the branch scrolls */}
+        <div className="lg:sticky lg:top-24 lg:self-start">
+          <p className="ap-item flex items-center gap-4 font-mono text-[11px] font-semibold uppercase tracking-[0.3em] text-ink-soft">
+            <span className="h-px w-8 bg-plum/50" />
+            <ScrambleText text="Chapter 03 · The journey" />
           </p>
-          <h2 className="mt-2 font-display text-[clamp(2.75rem,min(6vw,9svh),4.75rem)] uppercase leading-[0.9]">
-            Story <span className="text-sky-deep">so far</span>
+          <h2
+            aria-label="Story so far."
+            className="mt-4 font-serif text-[clamp(2.75rem,min(6vw,10svh),5.5rem)] font-medium leading-[0.95] tracking-[-0.01em]"
+          >
+            <span aria-hidden="true">
+              <span className="ap-word mr-[0.22em]">
+                <span style={{ "--i": 0 }}>Story</span>
+              </span>
+              <br />
+              <span className="ap-word mr-[0.22em]">
+                <span style={{ "--i": 1 }} className="italic text-plum">so</span>
+              </span>
+              <span className="ap-word">
+                <span style={{ "--i": 2 }} className="relative italic text-plum">
+                  far.
+                  <svg
+                    viewBox="0 0 200 14"
+                    preserveAspectRatio="none"
+                    className="ap-ink absolute -bottom-[0.02em] left-[2%] h-[0.16em] w-[90%] text-ink/80"
+                  >
+                    <path
+                      d="M2 9 C 40 2, 70 13, 105 7 S 170 3, 198 8"
+                      pathLength="1"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </span>
+              </span>
+            </span>
           </h2>
-          <Squiggle className="mx-auto mt-3 h-3 w-28 text-ember" />
-        </Reveal>
+          <p
+            style={{ "--i": 3 }}
+            className="ap-item mt-5 max-w-sm font-serif text-xl italic leading-snug text-ink-faint sm:text-2xl"
+          >
+            every branch grows a little crooked. that&apos;s the good part.
+          </p>
+        </div>
 
-        <ol className="relative mt-10 grid gap-8 border-t-2 border-dashed border-ink/20 pt-8 lg:grid-cols-3">
+        {/* Right: the branch. An ink stroke draws down; a blossom marks each stop. */}
+        <ol className="relative">
+          <span aria-hidden="true" className="journey-stem" />
           {journey.map((step, i) => (
-            <Reveal as="li" key={step.role} delay={i * 80} className="relative">
-              <span
-                className={`absolute -top-[calc(2rem+9px)] left-0 grid h-4 w-4 place-items-center rounded-full border-2 border-ink ${
-                  step.current ? "bg-ember" : "bg-cream"
-                }`}
-              />
+            <li
+              key={step.role}
+              style={{ "--i": 4 + i }}
+              className="ap-item relative pb-12 pl-12 last:pb-0 sm:pl-16"
+            >
+              <span className="absolute left-0 top-0.5 grid h-8 w-8 place-items-center">
+                {step.current && <span aria-hidden="true" className="journey-pulse" />}
+                <Blossom open={step.current} className="relative h-8 w-8 text-plum" />
+              </span>
 
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-ember">
-                  {step.arc}
-                  {step.current && (
-                    <span className="ml-2 rounded-full bg-ember px-2 py-0.5 text-cream">Now</span>
-                  )}
-                </p>
-                <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-ink-soft">{step.when}</p>
-              </div>
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] font-semibold uppercase tracking-[0.25em] text-ink-faint">
+                <span>{step.when}</span>
+                {step.current && (
+                  <span className="border border-plum/60 px-1.5 py-0.5 text-plum">now</span>
+                )}
+              </p>
+              <h3 className="mt-2 font-serif text-[clamp(1.6rem,2.6vw,2.25rem)] font-medium leading-tight">
+                {step.role}
+              </h3>
+              <p className="mt-0.5 font-serif text-xl italic text-plum">at {step.place}</p>
 
-              <h3 className="mt-2 font-display text-2xl uppercase leading-tight">{step.role}</h3>
-              <p className="font-hand text-xl text-sky-deep">@ {step.place}</p>
-
-              <ul className="mt-3 space-y-2">
+              <ul className="mt-4 max-w-2xl space-y-2.5">
                 {step.points.slice(0, 3).map((point) => (
-                  <li key={point} className="flex gap-2.5 text-sm leading-snug text-ink-soft">
-                    <Heart className="mt-1 h-3 w-3 shrink-0 text-ember/70" />
+                  <li key={point} className="flex gap-3 text-sm leading-relaxed text-ink-soft">
+                    <span aria-hidden="true" className="mt-[0.7em] h-px w-3 shrink-0 bg-plum/60" />
                     <span>{point}</span>
                   </li>
                 ))}
               </ul>
-            </Reveal>
+            </li>
           ))}
         </ol>
       </div>
-    </section>
+    </Chapter>
   );
 }

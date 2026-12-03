@@ -68,6 +68,8 @@ export default function Petals() {
     const veil = veilRef.current;
     let target = 0;
     let gust = -1;
+    let arrive = 0; // About's fade; only ever moves forward until the Hero is back
+    let rewinding = false; // scrolling up: no petals, no blur
     let raf = 0;
 
     const read = () => {
@@ -78,10 +80,13 @@ export default function Petals() {
     };
 
     const paint = () => {
-      const v = Math.sin(Math.PI * gust);
+      const v = rewinding ? 0 : Math.sin(Math.PI * gust);
+      // Back at the top: reset so the next scroll down plays the gust fresh.
+      arrive = gust <= 0.001 ? 0 : Math.max(arrive, gust);
       root.style.setProperty("--gust", gust.toFixed(4));
       root.style.setProperty("--veil", v.toFixed(4));
-      const active = gust > 0.001 && gust < 0.999;
+      root.style.setProperty("--arrive", arrive.toFixed(4));
+      const active = !rewinding && gust > 0.001 && gust < 0.999;
       layer.style.visibility = active ? "visible" : "hidden";
       veil.style.visibility = v > 0.01 ? "visible" : "hidden";
     };
@@ -95,6 +100,16 @@ export default function Petals() {
 
     const onScroll = () => {
       read();
+      if (target < gust - 0.01) {
+        // Scrolling back up: skip the animation, just follow the scroll hidden.
+        rewinding = true;
+        cancelAnimationFrame(raf);
+        raf = 0;
+        gust = target;
+        paint();
+        return;
+      }
+      if (target > gust) rewinding = false;
       if (!raf) raf = requestAnimationFrame(tick);
     };
 
@@ -111,6 +126,7 @@ export default function Petals() {
       window.removeEventListener("resize", onScroll);
       root.style.removeProperty("--gust");
       root.style.removeProperty("--veil");
+      root.style.removeProperty("--arrive");
     };
   }, []);
 

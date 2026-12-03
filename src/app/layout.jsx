@@ -1,8 +1,14 @@
-import { Anton, Caveat, Cormorant_Garamond, DM_Sans, IBM_Plex_Mono } from "next/font/google";
+import {
+  Caveat,
+  Cormorant_Garamond,
+  DM_Sans,
+  IBM_Plex_Mono,
+  Inter,
+  JetBrains_Mono,
+} from "next/font/google";
 import Loader from "@/Components/Loader";
 import "./globals.css";
 
-const anton = Anton({ weight: "400", subsets: ["latin"], variable: "--font-anton" });
 const caveat = Caveat({ subsets: ["latin"], variable: "--font-caveat" });
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -15,6 +21,11 @@ const plexMono = IBM_Plex_Mono({
   subsets: ["latin"],
   variable: "--font-plex-mono",
 });
+
+// Chapter 02 (Selected work) uses its own type: Inter and JetBrains Mono.
+// Not preloaded, since they're only needed further down the page.
+const inter = Inter({ weight: ["300", "400", "500"], subsets: ["latin"], variable: "--font-inter", preload: false });
+const jetbrains = JetBrains_Mono({ weight: ["400", "500"], subsets: ["latin"], variable: "--font-jetbrains", preload: false });
 
 const description =
   "Anwesha Bandyopadhyay is a frontend developer in Kolkata building production apps with React Native, React and Next.js.";
@@ -34,7 +45,8 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${anton.variable} ${caveat.variable} ${cormorant.variable} ${dmSans.variable} ${plexMono.variable}`}
+      data-scroll-behavior="smooth"
+      className={`${caveat.variable} ${cormorant.variable} ${dmSans.variable} ${plexMono.variable} ${inter.variable} ${jetbrains.variable}`}
     >
       <body className="paper-grain">
         <noscript>

@@ -9,27 +9,37 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 */
 
 const OpenContext = createContext(true);
+
+// Chapters that have already opened during this visit. Coming back to the
+// page from a project shows them open straight away instead of replaying
+// the entrance (which would also hide the picture morphing back in).
+// Only ever filled in the browser, so the server render always starts closed.
+const opened = new Set();
 export const useChapterOpen = () => useContext(OpenContext);
 
 export default function Chapter({ id, className = "", children }) {
   const ref = useRef(null);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(() => opened.has(id));
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || open) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        // 40% of the section is visible, or (for sections taller than the
+        // screen) it fills 40% of the screen.
+        const fills = entry.intersectionRect.height >= window.innerHeight * 0.4;
+        if (entry.isIntersecting && (entry.intersectionRatio >= 0.4 || fills)) {
+          opened.add(id);
           setOpen(true);
           observer.disconnect();
         }
       },
-      { threshold: 0.4 },
+      { threshold: [0, 0.1, 0.2, 0.3, 0.4] },
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [id, open]);
 
   return (
     <OpenContext.Provider value={open}>
