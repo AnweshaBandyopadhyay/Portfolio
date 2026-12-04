@@ -1,16 +1,24 @@
 import Image from "next/image";
+import type { Project } from "@/data/projects";
 
 /*
   A project's picture: its screenshot, or (for projects without one) an
   ink-wash plate with the title set large and faint.
 */
 
-const tones = {
+const tones: Record<"ink" | "plum", string> = {
   ink: "bg-ink text-paper",
   plum: "bg-plum text-paper",
 };
 
-export default function ProjectCover({ project, sizes, priority = false, className = "" }) {
+interface ProjectCoverProps {
+  project: Project;
+  sizes?: string;
+  priority?: boolean;
+  className?: string;
+}
+
+export default function ProjectCover({ project, sizes, priority = false, className = "" }: ProjectCoverProps) {
   const { cover, title } = project;
   if (cover.kind === "image") {
     return (

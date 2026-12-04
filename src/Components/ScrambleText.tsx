@@ -6,7 +6,16 @@ import { useChapterOpen } from "@/Components/Chapter";
 const GLYPHS = "▮▯/\\<>_#+=01";
 
 /** Text that decodes left to right, like a readout, once its chapter opens. */
-export default function ScrambleText({ text, className = "", delay = 150, step = 28 }) {
+interface ScrambleTextProps {
+  text: string;
+  className?: string;
+  /** ms before decoding starts. */
+  delay?: number;
+  /** ms between letters. */
+  step?: number;
+}
+
+export default function ScrambleText({ text, className = "", delay = 150, step = 28 }: ScrambleTextProps) {
   const open = useChapterOpen();
   const [shown, setShown] = useState(text);
 
@@ -16,7 +25,7 @@ export default function ScrambleText({ text, className = "", delay = 150, step =
 
     const start = performance.now() + delay;
     let raf = 0;
-    const tick = (now) => {
+    const tick = (now: number) => {
       const t = now - start;
       let done = true;
       const next = [...text]

@@ -1,5 +1,10 @@
 /** A five-petal plum blossom. `open` is the full-bloom version. */
-export default function Blossom({ open = false, className = "" }) {
+interface BlossomProps {
+  open?: boolean;
+  className?: string;
+}
+
+export default function Blossom({ open = false, className = "" }: BlossomProps) {
   return (
     <svg viewBox="-12 -12 24 24" aria-hidden="true" className={className}>
       {[0, 72, 144, 216, 288].map((deg) => (

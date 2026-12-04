@@ -1,4 +1,4 @@
-import { ViewTransition } from "react";
+import { ViewTransition, type ViewTransitionClassPerType } from "react";
 import NavBar from "@/Components/NavBar";
 import Hero from "@/Sections/Hero";
 import Petals from "@/Components/Petals";
@@ -9,7 +9,7 @@ import Skills from "@/Sections/Skills";
 import Contacts from "@/Sections/Contacts";
 
 // Slides out to the left when a project opens, back in from the left on return.
-const slide = { "nav-forward": "nav-forward", "nav-back": "nav-back", default: "none" };
+const slide: ViewTransitionClassPerType = { "nav-forward": "nav-forward", "nav-back": "nav-back", default: "none" };
 
 export default function Home() {
   return (

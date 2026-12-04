@@ -8,20 +8,37 @@ import { useEffect, useRef } from "react";
   people who ask for reduced motion.
 */
 
+interface FallingPetal {
+  x: number;
+  y: number;
+  size: number;
+  speedY: number;
+  speedX: number;
+  swayAmplitude: number;
+  swayFrequency: number;
+  phase: number;
+  rotation: number;
+  rotationSpeed: number;
+  flip: number;
+  flipSpeed: number;
+  color: string;
+}
+
 const PALETTE = [
   "rgba(185, 28, 28, 0.58)", // deep sakura crimson
   "rgba(200, 62, 59, 0.52)", // vermilion wash
   "rgba(153, 27, 27, 0.45)", // sumi-red
   "rgba(220, 38, 38, 0.36)", // soft translucent petal
-];
+] as const;
 
-export default function SakuraCanvas({ className = "" }) {
-  const ref = useRef(null);
+export default function SakuraCanvas({ className = "" }: { className?: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = canvas.getContext("2d");
+    if (!ctx) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     let width = 0;
     let height = 0;
@@ -35,7 +52,7 @@ export default function SakuraCanvas({ className = "" }) {
     };
     resize();
 
-    const createPetal = (initial = false) => ({
+    const createPetal = (initial = false): FallingPetal => ({
       // Mostly from the upper-left branch and the top edge.
       x: initial ? Math.random() * width : Math.random() * (width * 0.85) - 40,
       y: initial ? Math.random() * height : -20 - Math.random() * 80,
@@ -49,12 +66,12 @@ export default function SakuraCanvas({ className = "" }) {
       rotationSpeed: (Math.random() - 0.5) * 0.025,
       flip: Math.random() * Math.PI,
       flipSpeed: 0.02 + Math.random() * 0.025,
-      color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
+      color: PALETTE[Math.floor(Math.random() * PALETTE.length)] ?? PALETTE[0],
     });
 
     const petals = Array.from({ length: width < 640 ? 14 : 24 }, () => createPetal(true));
 
-    const drawPetal = (p) => {
+    const drawPetal = (p: FallingPetal) => {
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.rotate(p.rotation);
@@ -73,8 +90,7 @@ export default function SakuraCanvas({ className = "" }) {
     let raf = 0;
     const frame = () => {
       ctx.clearRect(0, 0, width, height);
-      for (let i = 0; i < petals.length; i++) {
-        const p = petals[i];
+      petals.forEach((p, i) => {
         p.phase += p.swayFrequency;
         p.y += p.speedY;
         p.x += p.speedX + Math.sin(p.phase) * p.swayAmplitude;
@@ -82,13 +98,13 @@ export default function SakuraCanvas({ className = "" }) {
         p.flip += p.flipSpeed;
         drawPetal(p);
         if (p.y > height + 25 || p.x > width + 30) petals[i] = createPetal(false);
-      }
+      });
       raf = requestAnimationFrame(frame);
     };
 
     const io = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(raf);
-      raf = entry.isIntersecting ? requestAnimationFrame(frame) : 0;
+      raf = entry?.isIntersecting ? requestAnimationFrame(frame) : 0;
     });
     io.observe(canvas);
     const ro = new ResizeObserver(resize);

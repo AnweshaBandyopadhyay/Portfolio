@@ -2,9 +2,18 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, ViewTransition } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  ViewTransition,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import SakuraCanvas from "@/Components/SakuraCanvas";
 import { BLOSSOM_CLUSTERS } from "@/data/sakuraBlossoms";
+import type { Project } from "@/data/projects";
 
 /*
   Chapter 02 · Selected work, in the washi & sumi-e style: a row of ink
@@ -22,12 +31,21 @@ const GAP = 28;
 // the visit, and a fresh page load always starts at the first project.
 let lastIndex = 0;
 
-const pad = (n) => String(n).padStart(2, "0");
-const dots = (s) => s.replaceAll("·", "•");
+const pad = (n: number): string => String(n).padStart(2, "0");
+const dots = (s: string): string => s.replaceAll("·", "•");
+
+/** An in-progress drag: where it started, and whether it's a horizontal drag or a page scroll. */
+interface DragState {
+  x: number;
+  y: number;
+  t: number;
+  locked: "x" | "y" | null;
+  id: number;
+}
 
 // A screenshot in a small browser window. Sits right above the card's
 // hairline, which cuts across its bottom edge (see .sumi-browser in globals.css).
-function BrowserShot({ shot }) {
+function BrowserShot({ shot }: { shot: NonNullable<Project["cardShot"]> }) {
   return (
     <div className="sumi-line sumi-browser" style={{ "--d": 0 }}>
       <div className="sumi-browser-bar" aria-hidden="true">
@@ -333,7 +351,7 @@ function SumiMountains() {
   );
 }
 
-function ArrowIcon({ dir }) {
+function ArrowIcon({ dir }: { dir: -1 | 1 }) {
   return (
     <svg
       className={`h-4 w-4 transition-transform duration-300 ${dir < 0 ? "group-hover:-translate-x-0.5" : "group-hover:translate-x-0.5"}`}
@@ -359,18 +377,18 @@ function ArrowIcon({ dir }) {
   );
 }
 
-export default function SelectedWork({ projects }) {
+export default function SelectedWork({ projects }: { projects: Project[] }) {
   const count = projects.length;
   const [index, setIndex] = useState(lastIndex);
   const [drag, setDrag] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [width, setWidth] = useState(0);
-  const sectionRef = useRef(null);
-  const viewportRef = useRef(null);
-  const dragState = useRef(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const dragState = useRef<DragState | null>(null);
   const suppressClick = useRef(false);
 
-  const go = useCallback((i) => setIndex(((i % count) + count) % count), [count]);
+  const go = useCallback((i: number) => setIndex(((i % count) + count) % count), [count]);
   const next = useCallback(() => setIndex((i) => (i + 1) % count), [count]);
   const prev = useCallback(() => setIndex((i) => (i - 1 + count) % count), [count]);
 
@@ -383,11 +401,11 @@ export default function SelectedWork({ projects }) {
     const el = sectionRef.current;
     if (!el) return;
     let inView = false;
-    const io = new IntersectionObserver(([entry]) => (inView = entry.isIntersecting), { threshold: 0.4 });
+    const io = new IntersectionObserver(([entry]) => (inView = entry?.isIntersecting ?? false), { threshold: 0.4 });
     io.observe(el);
-    const onKey = (e) => {
+    const onKey = (e: KeyboardEvent) => {
       if (!inView || e.altKey || e.ctrlKey || e.metaKey) return;
-      if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
+      if (e.target instanceof Element && e.target.closest("input, textarea, select, [contenteditable]")) return;
       if (e.key === "ArrowRight") next();
       else if (e.key === "ArrowLeft") prev();
     };
@@ -404,19 +422,21 @@ export default function SelectedWork({ projects }) {
     const el = viewportRef.current;
     if (!el) return;
     setWidth(el.clientWidth);
-    const ro = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
+    const ro = new ResizeObserver(([entry]) => {
+      if (entry) setWidth(entry.contentRect.width);
+    });
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
 
   // Dragging / swiping the row.
-  const onPointerDown = (e) => {
-    if (e.button !== 0 || e.target.closest("button")) return;
+  const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 || (e.target instanceof Element && e.target.closest("button"))) return;
     dragState.current = { x: e.clientX, y: e.clientY, t: e.timeStamp, locked: null, id: e.pointerId };
     suppressClick.current = false;
   };
 
-  const onPointerMove = (e) => {
+  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const s = dragState.current;
     if (!s || s.id !== e.pointerId) return;
     const dx = e.clientX - s.x;
@@ -437,7 +457,7 @@ export default function SelectedWork({ projects }) {
     setDrag(atEdge ? dx * 0.35 : dx);
   };
 
-  const endDrag = (e) => {
+  const endDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
     const s = dragState.current;
     if (!s || s.id !== e.pointerId) return;
     dragState.current = null;
@@ -456,6 +476,7 @@ export default function SelectedWork({ projects }) {
   const offset = width ? (width - slideW) / 2 - index * (slideW + GAP) + drag : 0;
 
   const project = projects[index];
+  if (!project) return null;
   const category = dots(project.tag).toUpperCase();
 
   return (
@@ -487,7 +508,7 @@ export default function SelectedWork({ projects }) {
           </div>
 
           <h2 className="font-serif-editorial text-4xl font-normal leading-[1.08] tracking-[-0.015em] text-[#1C1917] sm:text-5xl md:text-[3.65rem]">
-            Things I&apos;ve{" "}
+            Things that got{" "}
             <span className="relative inline-block pr-1 font-medium italic text-[#B91C1C]">
               built.
               <svg

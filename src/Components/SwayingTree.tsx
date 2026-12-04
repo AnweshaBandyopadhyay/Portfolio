@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import { useEffect, useRef } from "react";
 
 /**
@@ -13,6 +13,18 @@ import { useEffect, useRef } from "react";
  *  - follow: seconds the branch takes to catch up with the cursor
  *  - sway:   idle sway animation class (see globals.css)
  */
+interface SwayingTreeProps {
+  src: StaticImageData;
+  /** transform-origin of the branch, e.g. "0% 30%". */
+  origin?: string;
+  lean?: number;
+  drift?: [x: number, y: number];
+  follow?: number;
+  sway?: string;
+  sizes?: string;
+  className?: string;
+}
+
 export default function SwayingTree({
   src,
   origin = "0% 30%",
@@ -22,8 +34,8 @@ export default function SwayingTree({
   sway = "animate-sway",
   sizes = "30vw",
   className = "",
-}) {
-  const ref = useRef(null);
+}: SwayingTreeProps) {
+  const ref = useRef<HTMLDivElement>(null);
 
   const [driftX, driftY] = drift;
 
@@ -34,7 +46,7 @@ export default function SwayingTree({
     if (!window.matchMedia("(pointer: fine)").matches) return;
 
     let frame = 0;
-    const onMove = (e) => {
+    const onMove = (e: MouseEvent) => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         // -1 … 1 across the viewport

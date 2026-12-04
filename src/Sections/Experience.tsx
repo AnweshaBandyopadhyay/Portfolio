@@ -10,7 +10,7 @@ const journey = [
     when: "Apr 2026 — Present",
     current: true,
     points: [
-      "Sole frontend developer on a fintech app live on Android and iOS. I own the Android native work and Google Play releases.",
+      "Sole frontend developer on a fintech app live on Android and iOS, owning the Android native work and Google Play releases.",
       "Built Know Your Student (KYS): a 3-step verification flow (DigiLocker Aadhaar, college ID, selfie face-match) with status polling and rejection recovery.",
       "Built hardware-backed device binding with a custom Kotlin module (Android Keystore/StrongBox), plus MPIN, screen guards and idle auto-lock.",
       "Built the analytics layer from scratch on Amplitude: 154 typed events across 12 modules, with funnel timing that excludes background time.",

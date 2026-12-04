@@ -1,13 +1,19 @@
 /* Small hand-drawn icons. All use currentColor so they take the text color. */
 
-const base = {
+import type { SVGProps } from "react";
+
+interface IconProps {
+  className?: string;
+}
+
+const base: SVGProps<SVGSVGElement> = {
   fill: "none",
   stroke: "currentColor",
   strokeLinecap: "round",
   strokeLinejoin: "round",
 };
 
-export function Heart({ className = "" }) {
+export function Heart({ className = "" }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
       <path
@@ -19,7 +25,7 @@ export function Heart({ className = "" }) {
 }
 
 /* Line icons for the About cards. */
-export function IconPin({ className = "" }) {
+export function IconPin({ className = "" }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...base} strokeWidth={1.6}>
       <path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0113 0c0 4.8-6.5 11-6.5 11z" />
@@ -28,7 +34,7 @@ export function IconPin({ className = "" }) {
   );
 }
 
-export function IconBriefcase({ className = "" }) {
+export function IconBriefcase({ className = "" }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...base} strokeWidth={1.6}>
       <rect x="3" y="7" width="18" height="13" rx="2" />
@@ -37,7 +43,7 @@ export function IconBriefcase({ className = "" }) {
   );
 }
 
-export function IconCap({ className = "" }) {
+export function IconCap({ className = "" }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...base} strokeWidth={1.6}>
       <path d="M2.5 9L12 4.5 21.5 9 12 13.5z" />

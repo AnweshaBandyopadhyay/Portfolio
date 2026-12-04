@@ -20,9 +20,11 @@ const FADE_MS = 700;
 // Fades the video's rectangular edges into the background.
 const EDGE_MASK = "radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%)";
 
+type Phase = "show" | "hiding" | "gone";
+
 export default function Loader() {
-  const [phase, setPhase] = useState("show"); // show -> hiding -> gone
-  const videoRef = useRef(null);
+  const [phase, setPhase] = useState<Phase>("show"); // show -> hiding -> gone
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   // React doesn't always put `muted` in server HTML, and browsers only
   // autoplay muted videos, so set it and start playback explicitly.
@@ -38,8 +40,8 @@ export default function Loader() {
     const root = document.documentElement;
     root.style.overflow = "hidden";
 
-    let hideTimer;
-    let goneTimer;
+    let hideTimer: ReturnType<typeof setTimeout> | undefined;
+    let goneTimer: ReturnType<typeof setTimeout> | undefined;
     let finished = false;
 
     const finish = () => {

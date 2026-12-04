@@ -6,6 +6,8 @@ import {
   Inter,
   JetBrains_Mono,
 } from "next/font/google";
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Loader from "@/Components/Loader";
 import "./globals.css";
 
@@ -30,7 +32,7 @@ const jetbrains = JetBrains_Mono({ weight: ["400", "500"], subsets: ["latin"], v
 const description =
   "Anwesha Bandyopadhyay is a frontend developer in Kolkata building production apps with React Native, React and Next.js.";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Anwesha Bandyopadhyay | Frontend Developer",
   description,
   icons: { icon: "/favicon.svg" },
@@ -41,7 +43,7 @@ export const metadata = {
   },
 };
 
-export default function RootLayout({ children }) {
+export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html
       lang="en"

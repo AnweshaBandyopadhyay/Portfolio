@@ -1,20 +1,23 @@
-import { ViewTransition } from "react";
+import { ViewTransition, type ReactNode, type ViewTransitionClassPerType } from "react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Chapter from "@/Components/Chapter";
 import Reveal from "@/Components/Reveal";
 import ProjectCover from "@/Components/ProjectCover";
-import { getProject, projects } from "@/data/projects";
+import { getProject, projects, type Project, type ProjectHighlight } from "@/data/projects";
+
+type Params = Promise<{ slug: string }>;
 
 // Only the projects listed in src/data/projects.js have pages.
 export const dynamicParams = false;
 
-export function generateStaticParams() {
+export function generateStaticParams(): { slug: string }[] {
   return projects.map((p) => ({ slug: p.slug }));
 }
 
-export async function generateMetadata({ params }) {
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;
   const project = getProject(slug);
   if (!project) return {};
@@ -24,9 +27,9 @@ export async function generateMetadata({ params }) {
   };
 }
 
-const slide = { "nav-forward": "nav-forward", "nav-back": "nav-back", default: "none" };
+const slide: ViewTransitionClassPerType = { "nav-forward": "nav-forward", "nav-back": "nav-back", default: "none" };
 
-function Label({ no, children }) {
+function Label({ no, children }: { no: string; children: ReactNode }) {
   return (
     <p className="flex items-center gap-4 font-mono text-[11px] font-semibold uppercase tracking-[0.3em] text-ink-soft">
       <span className="text-plum">{no}</span>
@@ -36,11 +39,53 @@ function Label({ no, children }) {
   );
 }
 
+/** The numbered grid of points under "Key highlights" (or a platform). */
+function HighlightGrid({ highlights }: { highlights: ProjectHighlight[] }) {
+  return (
+    <ol className="mt-10 grid gap-px overflow-hidden rounded-[22px] border border-ink/15 bg-ink/15 sm:grid-cols-2">
+      {highlights.map((h, k) => (
+        <Reveal
+          as="li"
+          key={h.title}
+          delay={(k % 2) * 120}
+          className={`work-point group relative bg-paper p-7 sm:p-9 ${
+            highlights.length % 2 === 1 && k === highlights.length - 1 ? "sm:col-span-2" : ""
+          }`}
+        >
+          <span className="font-mono text-xs font-semibold text-plum">{String(k + 1).padStart(2, "0")}</span>
+          <h3 className="mt-4 font-serif text-[clamp(1.5rem,2.4vw,2rem)] font-medium leading-tight transition-colors duration-300 group-hover:text-plum">
+            {h.title}
+          </h3>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-soft sm:text-[15px]">{h.body}</p>
+        </Reveal>
+      ))}
+    </ol>
+  );
+}
+
+/** The "Built with" pills. */
+function StackList({ stack }: { stack: string[] }) {
+  return (
+    <ul className="flex flex-wrap gap-3">
+      {stack.map((t, k) => (
+        <Reveal
+          as="li"
+          key={t}
+          delay={k * 70}
+          className="rounded-full border border-ink/20 px-5 py-2.5 font-mono text-xs uppercase tracking-[0.2em] text-ink-soft transition-colors duration-300 hover:border-plum hover:text-plum"
+        >
+          {t}
+        </Reveal>
+      ))}
+    </ul>
+  );
+}
+
 /*
   The project's picture, kept modest: the cut-out mockup (`cardArt`) as is,
   otherwise the screenshot (`cardShot`, or the cover) in a small browser window.
 */
-function ProjectPicture({ project }) {
+function ProjectPicture({ project }: { project: Project }) {
   const { cardArt: art, cardShot: shot, cover } = project;
   // Projects without a mockup (SkyTeller, Cradiac Bikes) keep their large
   // full-width cover picture.
@@ -97,23 +142,25 @@ function ProjectPicture({ project }) {
   );
 }
 
-export default async function WorkPage({ params }) {
+export default async function WorkPage({ params }: { params: Params }) {
   const { slug } = await params;
   const project = getProject(slug);
   if (!project) notFound();
 
   const i = projects.indexOf(project);
-  const nextProject = projects[(i + 1) % projects.length];
+  // Wraps around, so there is always a next project.
+  const nextProject = projects[(i + 1) % projects.length] ?? project;
   const no = String(i + 1).padStart(2, "0");
   const total = String(projects.length).padStart(2, "0");
   const words = project.title.split(" ");
+  const highlights = project.highlights ?? [];
 
-  const meta = [
+  const meta: [string, string | undefined][] = [
     ["Role", project.role],
     ["Where", project.place],
     ["When", project.when],
     ["Type", project.tag],
-  ].filter(([, v]) => v);
+  ].filter((entry): entry is [string, string] => Boolean(entry[1]));
 
   let section = 0;
   const nextNo = () => String(++section).padStart(2, "0");
@@ -237,53 +284,69 @@ export default async function WorkPage({ params }) {
             </Reveal>
           </section>
 
-          {/* What I worked on */}
-          {project.highlights?.length > 0 && (
-            <section className="border-b border-ink/15 py-14 sm:py-20">
-              <Reveal>
-                <Label no={nextNo()}>What I worked on</Label>
-              </Reveal>
-              <ol className="mt-10 grid gap-px overflow-hidden rounded-[22px] border border-ink/15 bg-ink/15 sm:grid-cols-2">
-                {project.highlights.map((h, k) => (
-                  <Reveal
-                    as="li"
-                    key={h.title}
-                    delay={(k % 2) * 120}
-                    className={`work-point group relative bg-paper p-7 sm:p-9 ${
-                      project.highlights.length % 2 === 1 && k === project.highlights.length - 1 ? "sm:col-span-2" : ""
-                    }`}
-                  >
-                    <span className="font-mono text-xs font-semibold text-plum">
-                      {String(k + 1).padStart(2, "0")}
-                    </span>
-                    <h3 className="mt-4 font-serif text-[clamp(1.5rem,2.4vw,2rem)] font-medium leading-tight transition-colors duration-300 group-hover:text-plum">
-                      {h.title}
-                    </h3>
-                    <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-soft sm:text-[15px]">{h.body}</p>
+          {project.platforms ? (
+            // One section per platform (e.g. the website and the mobile app),
+            // each with its own intro, points and stack.
+            project.platforms.map((platform, n) => (
+              <section
+                key={platform.name}
+                className={`py-14 sm:py-20 ${n < (project.platforms?.length ?? 0) - 1 ? "border-b border-ink/15" : ""}`}
+              >
+                <div className="grid gap-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
+                  <Reveal>
+                    <Label no={nextNo()}>{platform.name}</Label>
                   </Reveal>
-                ))}
-              </ol>
-            </section>
-          )}
+                  <Reveal delay={120}>
+                    <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] font-medium leading-[1.2] tracking-[-0.005em]">
+                      {platform.intro}
+                    </p>
+                    {platform.link && (
+                      <a
+                        href={platform.link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group mt-6 inline-flex items-center gap-2 rounded-full border border-ink/20 px-5 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-soft transition-colors duration-300 hover:border-plum hover:bg-plum hover:text-paper"
+                      >
+                        {platform.link.label}
+                        <span aria-hidden="true" className="transition-transform duration-300 group-hover:-rotate-45">
+                          ↗
+                        </span>
+                      </a>
+                    )}
+                  </Reveal>
+                </div>
+                <HighlightGrid highlights={platform.highlights} />
+                <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
+                  <Reveal>
+                    <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.3em] text-ink-faint">
+                      Built with
+                    </p>
+                  </Reveal>
+                  <StackList stack={platform.stack} />
+                </div>
+              </section>
+            ))
+          ) : (
+            <>
+              {/* Key highlights */}
+              {highlights.length > 0 && (
+                <section className="border-b border-ink/15 py-14 sm:py-20">
+                  <Reveal>
+                    <Label no={nextNo()}>Key highlights</Label>
+                  </Reveal>
+                  <HighlightGrid highlights={highlights} />
+                </section>
+              )}
 
-          {/* Stack */}
-          <section className="grid gap-6 py-14 sm:py-20 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
-            <Reveal>
-              <Label no={nextNo()}>Built with</Label>
-            </Reveal>
-            <ul className="flex flex-wrap gap-3">
-              {project.stack.map((t, k) => (
-                <Reveal
-                  as="li"
-                  key={t}
-                  delay={k * 70}
-                  className="rounded-full border border-ink/20 px-5 py-2.5 font-mono text-xs uppercase tracking-[0.2em] text-ink-soft transition-colors duration-300 hover:border-plum hover:text-plum"
-                >
-                  {t}
+              {/* Stack */}
+              <section className="grid gap-6 py-14 sm:py-20 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
+                <Reveal>
+                  <Label no={nextNo()}>Built with</Label>
                 </Reveal>
-              ))}
-            </ul>
-          </section>
+                <StackList stack={project.stack ?? []} />
+              </section>
+            </>
+          )}
 
           {/* Next project */}
           <Link

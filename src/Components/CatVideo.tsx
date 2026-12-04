@@ -7,8 +7,8 @@ import { useEffect, useRef } from "react";
   into the page: the bottom strip (seal + mark) is cropped off, the painting's
   paper is toned to match ours, and its edges fade out like an ink wash.
 */
-export default function CatVideo({ className = "" }) {
-  const ref = useRef(null);
+export default function CatVideo({ className = "" }: { className?: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     const video = ref.current;
@@ -20,7 +20,7 @@ export default function CatVideo({ className = "" }) {
 
     // Only play while on screen.
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) video.play().catch(() => {});
+      if (entry?.isIntersecting) video.play().catch(() => {});
       else video.pause();
     });
     observer.observe(video);

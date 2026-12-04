@@ -17,7 +17,7 @@ import { useEffect, useRef } from "react";
 */
 
 // Seeded random, so server and client render identical petals.
-function seeded(seed) {
+function seeded(seed: number): () => number {
   return () => {
     seed = (seed + 0x6d2b79f5) | 0;
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
@@ -26,12 +26,27 @@ function seeded(seed) {
   };
 }
 
-const COLORS = ["#c42a2f", "#b3242a", "#d9545a", "#e98a8f", "#f2b8bb"];
+interface Petal {
+  x: number;
+  y: number;
+  w: number;
+  dx: number;
+  dy: number;
+  wob: number;
+  s: number;
+  d: number;
+  c: string;
+  fl: number;
+  ax: number;
+  ay: number;
+}
+
+const COLORS = ["#c42a2f", "#b3242a", "#d9545a", "#e98a8f", "#f2b8bb"] as const;
 const COUNT = 72;
 
-function makePetals() {
+function makePetals(): Petal[] {
   const r = seeded(7);
-  const between = (a, b) => +(a + r() * (b - a)).toFixed(3);
+  const between = (a: number, b: number): number => +(a + r() * (b - a)).toFixed(3);
 
   return Array.from({ length: COUNT }, () => {
     const w = between(7, 22);
@@ -46,7 +61,7 @@ function makePetals() {
       wob: between(3, 9),
       s,
       d: +(r() * (0.97 - s)).toFixed(3), // stagger, so the wave keeps coming
-      c: COLORS[(r() * COLORS.length) | 0],
+      c: COLORS[(r() * COLORS.length) | 0] ?? COLORS[0],
       fl: between(1.4, 3.4),
       ax: between(0.2, 1),
       ay: between(0.2, 1),
@@ -57,8 +72,8 @@ function makePetals() {
 const PETALS = makePetals();
 
 export default function Petals() {
-  const layerRef = useRef(null);
-  const veilRef = useRef(null);
+  const layerRef = useRef<HTMLDivElement>(null);
+  const veilRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -66,6 +81,7 @@ export default function Petals() {
     const root = document.documentElement;
     const layer = layerRef.current;
     const veil = veilRef.current;
+    if (!layer || !veil) return;
     let target = 0;
     let gust = -1;
     let arrive = 0; // About's fade; only ever moves forward until the Hero is back

@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import Chapter from "@/Components/Chapter";
 
 /*
@@ -6,7 +7,13 @@ import Chapter from "@/Components/Chapter";
   opens. Paper by default; hovering one washes it in ink.
 */
 
-const groups = [
+interface SkillGroup {
+  title: string;
+  note: string;
+  items: string[];
+}
+
+const groups: SkillGroup[] = [
   {
     title: "Mobile & Web",
     note: "my home turf",
@@ -29,7 +36,7 @@ const groups = [
   },
 ];
 
-const pad = (n) => String(n).padStart(2, "0");
+const pad = (n: number): string => String(n).padStart(2, "0");
 
 /* Faint bamboo grove in the bottom-left corner. */
 const STALKS = [
@@ -37,7 +44,8 @@ const STALKS = [
   { x: 92, w: 8, top: 120, seg: 66, o: 0.11 },
   { x: 14, w: 6, top: 190, seg: 58, o: 0.08 },
 ];
-const LEAVES = [
+/** [x, y, rotate, scale] */
+const LEAVES: [number, number, number, number][] = [
   [57, 120, -28, 1], [57, 126, 18, 0.9], [57, 260, -40, 1.1], [57, 268, 8, 0.85],
   [100, 190, -22, 0.9], [100, 196, 24, 0.8], [100, 330, -34, 1], [20, 260, -30, 0.7],
   [46, 182, 200, 0.95], [46, 340, 215, 0.8], [92, 250, 205, 0.85],
@@ -51,7 +59,7 @@ function Bamboo() {
     >
       <svg viewBox="0 0 200 520" preserveAspectRatio="xMinYMax meet" className="h-full w-full" fill="#1C1917">
         {STALKS.map((s) => {
-          const segs = [];
+          const segs: ReactElement[] = [];
           for (let y = 520; y > s.top; y -= s.seg) {
             const h = Math.min(s.seg - 3, y - s.top);
             segs.push(
@@ -80,7 +88,7 @@ function Bamboo() {
   );
 }
 
-function Scroll({ group, i }) {
+function Scroll({ group, i }: { group: SkillGroup; i: number }) {
   return (
     <li style={{ "--i": i }} className="kake flex flex-col items-center">
       {/* Cord to the nail */}
