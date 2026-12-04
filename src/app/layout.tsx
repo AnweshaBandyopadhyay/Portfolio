@@ -35,7 +35,6 @@ const description =
 export const metadata: Metadata = {
   title: "Anwesha Bandyopadhyay | Frontend Developer",
   description,
-  icons: { icon: "/favicon.svg" },
   openGraph: {
     title: "Anwesha Bandyopadhyay | Frontend Developer",
     description,
